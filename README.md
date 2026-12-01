@@ -131,7 +131,7 @@ These are results from one user's Windows machine. Hardware, OS version, and Rus
 
 ## Repository Structure
 
-gr ig/
+grig/
 ├── grig-core/ # Core Rust hashing implementation
 ├── benchmarks/ # Performance evaluation (planned)
 ├── tests/ # Test suite (planned)
