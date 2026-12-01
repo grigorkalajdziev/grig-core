@@ -105,36 +105,33 @@ Goal:
 
 | Property | Argon2id | Grig |
 |--------|--------|------|
-| Memory-hard | ✅ | ✅ |
-| Data-dependent | Partial | Dynamic |
-| Side-channel resistance | Medium | Targeted |
-| Graph evolution | Static | Dynamic |
+| Memory-hard | ✅ | Research goal; not established |
+| Data-dependent | Partial | Experimental |
+| Side-channel resistance | Implementation-dependent | Not evaluated |
+| Graph evolution | Static | Dynamic experiment |
 
 ## Performance Benchmarks
 
-The `grig_hash` function has been benchmarked with 1024 blocks and 3 rounds.
+A Criterion.rs benchmark was run on Windows using the `grig_hash` API with its default parameters: **4096 blocks, 6 rounds, and 6 parents**. The benchmark source's old label incorrectly said “1024 blocks, 3 rounds”; this run does not measure that configuration.
 
-### Current Metrics
-![Performance Metrics](assets/grig_hash_results.png)
+### Latest reported run
 
-| Metric | Estimate | Interval (Lower / Upper Bound) |
-| :--- | :--- | :--- |
-| **Mean** | 6.4066 ms | 6.2532 ms / 6.5957 ms |
-| **Median** | 6.1860 ms | 6.1234 ms / 6.2458 ms |
-| **Std. Dev.** | 885.58 µs | 434.12 µs / 1.2541 ms |
+| Metric | Result |
+| :--- | :--- |
+| Estimate | 50.038 ms per call |
+| Reported interval | 49.763–50.320 ms |
+| Samples | 50 |
+| Outliers | 1 high mild outlier |
 
-### Comparison to Previous Run
-![Comparison](assets/grig_hash_results2.png)
+These are results from one user's Windows machine. Hardware, OS version, and Rust compiler version were not included in the output, so the numbers should not be treated as portable or directly comparable with prior snapshots. Run `cargo bench --bench grig_bench` on the target machine to reproduce and compare locally. Benchmark speed does not establish cryptographic strength, memory hardness, or resistance to optimized attacks.
 
-🚀 **Performance has improved significantly!** 
-The current run shows a performance improvement of **-22.577%** ($p = 0.00 < 0.05$) compared to the previous benchmark. 
-
-*Benchmarks were generated using [Criterion.rs](https://github.com/bheisler/criterion.rs).*
+*Criterion used its Plotters backend because Gnuplot was not installed; this does not affect the timing measurement.*
 
 ---
 
 ## Repository Structure
-grig/
+
+gr ig/
 ├── grig-core/ # Core Rust hashing implementation
 ├── benchmarks/ # Performance evaluation (planned)
 ├── tests/ # Test suite (planned)
