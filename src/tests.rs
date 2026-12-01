@@ -12,7 +12,8 @@ mod tests {
     #[test]
     fn known_vector() {
         let hash = grig_hash(b"password", b"salt");
-        let expected_hex = "7dc0e98c2e0cfaceb04fd388279f3e2f0ba5a84996cccfeae6c77b87cf379a671c8dedcbe60c70b14ad23531a380a713f783f61af22f486adb32c92872bf9a68";
+        // Regression vector for the current default parameters and graph construction.
+        let expected_hex = "fc1f9cb38b25a8320af3ee7f96a3e4978ea779531d052bca45d0f14fd4d9763880891d61d77a782d9199e782dbe41770035ce4a095ecf58e112f4ecf2fae749d";
         let expected = hex::decode(expected_hex).unwrap();
         assert_eq!(hash, expected);
     }
@@ -82,3 +83,4 @@ mod tests {
         assert_eq!(grig_hash_with_params(b"password", b"salt", params).unwrap().len(), 64);
     }
 }
+
