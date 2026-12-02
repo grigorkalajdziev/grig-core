@@ -49,15 +49,3 @@ cargo test --all-targets --all-features
 
 ## Benchmarks
 
-Criterion.rs is used for performance experiments. Benchmark results are meaningful only when accompanied by the exact source revision, hardware, operating system, compiler version, parameters, and benchmark procedure. Performance alone does not establish memory hardness or cryptographic security.
-
-## Status
-
-- Early-stage research prototype
-- Not security-audited
-- Not production-ready
-- Intended for experimentation and cryptographic research
-
-## License
-
-MIT
