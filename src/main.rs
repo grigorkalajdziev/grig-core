@@ -1,11 +1,8 @@
-use grig_core::api::hash::grig_hash_with_params;
-use grig_core::core::params::Params;
-
 fn main() {
-    let params = Params::new(16, 2, 0);
-
-    match grig_hash_with_params(b"password123", b"salty", params) {
-        Ok(hash) => println!("Grig hash: {:x?}", hash),
-        Err(error) => eprintln!("Invalid parameters: {error}"),
-    }
+    eprintln!(
+        "Grig is a cryptographic research prototype, not suitable for production password storage."
+    );
+    eprintln!(
+        "The library exposes an Argon2id password API separately from its experimental Grig construction."
+    );
 }
