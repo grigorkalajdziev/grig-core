@@ -1,159 +1,61 @@
-# Grig (Research Prototype)
+# Grig (Cryptographic Research Prototype)
 
-⚠️ **WARNING:**  
-This is a research prototype and MUST NOT be used in production systems.  
-It has NOT been cryptographically reviewed, formally analyzed, or tested against real attackers.
+⚠️ **Grig's custom construction is experimental and MUST NOT be used in production or to protect real passwords.** It has not been independently reviewed, formally analyzed, or tested against real attackers. Passing tests and benchmarks does not establish cryptographic security.
 
----
+## Project scope
 
-## Overview
+This repository explores dynamic, state-dependent memory graphs and related memory-hard-function research ideas. The custom `grig_hash` API remains a research experiment. Its memory-hardness, side-channel properties, resistance to time-memory trade-offs, GPU/ASIC cost, and overall security are **not established**.
 
-Grig is an experimental framework for a next-generation **memory-hard function (MHF)** designed for password hashing.
+For applications that need password hashing, this crate also exposes a separate API backed by the established Argon2id implementation from RustCrypto. That API does not make the Grig construction production-ready. Use a maintained password-hashing library and obtain a security review appropriate to your deployment.
 
-It explores a novel direction:
-- Dynamic, state-dependent memory graphs
-- Hidden logical dependencies
-- Reduced observable memory access leakage
+## Security-property status
 
-Modern designs like Argon2id provide strong security, but a fundamental tension remains:
+| Property | Argon2id | Grig custom construction |
+|---|---|---|
+| Memory-hardness | Established design goal; security depends on correct implementation and configuration | Research goal; not established or independently evaluated |
+| Data-dependent behavior | Argon2id uses data-independent and data-dependent addressing according to its specified mode/schedule | Experimental state-dependent graph selection; exact behavior is not a validated security property |
+| Side-channel resistance | Argon2id's design includes side-channel considerations; implementation, mode, hardware, and configuration matter | Not evaluated; no side-channel resistance claim |
+| Graph evolution | Not a defining Argon2id feature | Dynamic-graph experiment; no security benefit established |
+| Production status | Widely reviewed standard; use a maintained implementation and appropriate parameters | **Not production-ready** |
 
-> Data-dependent access (strong hardness) vs. data-independent access (side-channel safety)
+Do not interpret the table as a claim that the custom Grig construction is comparable to Argon2id. Argon2id is specified in RFC 9106; Grig is not a standardized or reviewed password-hashing scheme.
 
-Grig attempts to partially decouple these properties.
+## Argon2id password API
 
----
+`api::password::hash_password` generates a fresh random salt and returns a PHC-encoded hash string containing the algorithm, parameters, salt, and digest. Store the complete string as-is. `api::password::verify_password` verifies a candidate against that stored string.
 
-## Threat Model
+The API uses the RustCrypto Argon2 library's default Argon2id parameters. Benchmark and configure password hashing for your service's hardware and acceptable latency/throughput, rate-limit authentication attempts, protect stored hashes, and keep the dependency updated. This API is not a substitute for application-level security review.
 
-Grig assumes an adversary with:
+Example:
 
-- Full knowledge of the algorithm
-- Ability to perform offline password guessing
-- Access to GPU / ASIC acceleration
-- Capability to observe memory access patterns (side-channel attacker)
+```rust
+use grig_core::api::password::{hash_password, verify_password};
 
-Out of scope:
+let encoded = hash_password(b"synthetic example password")?;
+verify_password(b"synthetic example password", &encoded)?;
+# Ok::<(), argon2::password_hash::Error>(())
+```
 
-- Physical attacks
-- Fault injection
-- Microarchitectural exploits (e.g. speculative execution)
+Run checks locally:
 
----
+```bash
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-targets --all-features
+```
 
-## Design Goals
+Tests exercise hashing, fresh salts, successful verification, wrong-password rejection, and malformed-hash rejection. They do not prove cryptographic strength.
 
-- Strong memory hardness
-- Dynamic dependency evolution
-- Reduced observable leakage
-- Resistance to GPU / ASIC optimizations
-- Mitigation of time-memory tradeoffs (TMTO)
+## Research implementation and benchmarks
 
----
+The Grig engine, graph generator, and mixer are retained for experimentation only. Their parameters and outputs are not a stable password-hash format. Do not store or rely on `grig_hash` outputs for real credentials.
 
-## Architecture
-
-The computation is modeled as a dynamic directed graph:
-
-G = (V, E)
-
-Where:
-- V = memory blocks
-- E = cryptographic dependencies
-
-Graph evolution:
-
-G(t+1) = F(G(t), S(t))
-
----
-
-## Core Components
-
-- **Memory Block** – Fixed-size memory unit
-- **State** – Internal evolving cryptographic state
-- **Graph** – Generates dynamic dependencies
-- **Mixer** – Combines parent blocks + state
-- **Permutation Layer** – Obfuscates observable memory access patterns
-
----
-
-## Algorithm (Simplified)
-
-S0 = H(password || salt || params)
-
-for t in rounds:
-parents = Graph.select(S_t)
-block = Mixer(parents, S_t)
-memory[i] = block
-S_t+1 = update(S_t, block)
-
-output = Finalize(S)
-
-## Key Idea
-
-Grig separates:
-
-- Logical dependency graph (hidden)
-- Physical memory access pattern (observable)
-
-Goal:
-
-> Preserve memory hardness while reducing leakage from access patterns
-
----
-
-## Comparison
-
-| Property | Argon2id | Grig |
-|--------|--------|------|
-| Memory-hard | ✅ | Research goal; not established |
-| Data-dependent | Partial | Experimental |
-| Side-channel resistance | Implementation-dependent | Not evaluated |
-| Graph evolution | Static | Dynamic experiment |
-
-## Performance Benchmarks
-
-A Criterion.rs benchmark was run on Windows using the `grig_hash` API with its default parameters: **4096 blocks, 6 rounds, and 6 parents**. The benchmark source's old label incorrectly said “1024 blocks, 3 rounds”; this run does not measure that configuration.
-
-### Latest reported run
-
-| Metric | Result |
-| :--- | :--- |
-| Estimate | 50.038 ms per call |
-| Reported interval | 49.763–50.320 ms |
-| Samples | 50 |
-| Outliers | 1 high mild outlier |
-
-These are results from one user's Windows machine. Hardware, OS version, and Rust compiler version were not included in the output, so the numbers should not be treated as portable or directly comparable with prior snapshots. Run `cargo bench --bench grig_bench` on the target machine to reproduce and compare locally. Benchmark speed does not establish cryptographic strength, memory hardness, or resistance to optimized attacks.
-
-*Criterion used its Plotters backend because Gnuplot was not installed; this does not affect the timing measurement.*
-
----
-
-## Repository Structure
-
-grig/
-├── grig-core/ # Core Rust hashing implementation
-├── benchmarks/ # Performance evaluation (planned)
-├── tests/ # Test suite (planned)
-└── documentation/ # Specs, research drafts
-
----
-
-## Implementation
-
-- Language: Rust
-- Goal: Safety + performance
-- Future: Potential low-level optimization in C
-
----
+Criterion benchmarks measure runtime on a specific machine and configuration; they do not measure security. Re-run them on the target hardware and report the exact source revision, Rust version, OS, CPU, and parameters. The current benchmark calls `grig_hash` with its default parameters and should be labeled accordingly.
 
 ## Status
 
-🚧 Early-stage research prototype  
-🧪 Not security-audited  
-📚 Intended for experimentation and exploration
-
----
+- Argon2id wrapper: convenience API around a third-party, reviewed algorithm implementation; deploy only after application-level review and parameter tuning.
+- Custom Grig construction: experimental research only; not production-ready or security-audited.
 
 ## License
 
