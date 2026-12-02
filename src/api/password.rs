@@ -4,10 +4,9 @@
 //! string returned by [`hash_password`] contains its algorithm, parameters, salt,
 //! and digest, and should be stored as-is.
 
-use argon2::password_hash::{
-    rand_core::OsRng, PasswordHash, PasswordHasher, PasswordVerifier, SaltString,
-};
+use argon2::password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString};
 use argon2::Argon2;
+use rand_core::OsRng;
 
 /// Hashes a password using Argon2id and a fresh random salt.
 ///
