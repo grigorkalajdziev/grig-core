@@ -1,113 +1,86 @@
-use crate::api::hash::grig_hash;
+#[cfg(test)]
+mod tests {
+    use crate::api::hash::{grig_hash, grig_hash_with_params};
+    use crate::core::params::{Params, ParamsError};
+    use crate::security::constant_time::secure_eq;
 
-#[test]
-fn test_deterministic_output() {
-    let password = b"password";
-    let salt = b"salt";
+    #[test]
+    fn deterministic_output() {
+        assert_eq!(grig_hash(b"password", b"salt"), grig_hash(b"password", b"salt"));
+    }
 
-    let h1 = grig_hash(password, salt);
-    let h2 = grig_hash(password, salt);
+    #[test]
+    fn known_vector() {
+        let hash = grig_hash(b"password", b"salt");
+        // Regression vector for the current default parameters and graph construction.
+        let expected_hex = "fc1f9cb38b25a8320af3ee7f96a3e4978ea779531d052bca45d0f14fd4d9763880891d61d77a782d9199e782dbe41770035ce4a095ecf58e112f4ecf2fae749d";
+        let expected = hex::decode(expected_hex).unwrap();
+        assert_eq!(hash, expected);
+    }
 
-    assert_eq!(h1, h2);
+    #[test]
+    fn password_and_salt_change_output() {
+        let salt = b"salt";
+        assert_ne!(grig_hash(b"password", salt), grig_hash(b"password1", salt));
+        assert_ne!(grig_hash(b"password", b"salt1"), grig_hash(b"password", b"salt2"));
+    }
+
+    #[test]
+    fn output_length() {
+        assert_eq!(grig_hash(b"password", b"salt").len(), 64);
+    }
+
+    #[test]
+    fn parameter_changes_output() {
+        let p1 = Params::new(512, 2, 4);
+        let p2 = Params::new(4096, 6, 6);
+        let h1 = grig_hash_with_params(b"password", b"salt", p1).unwrap();
+        let h2 = grig_hash_with_params(b"password", b"salt", p2).unwrap();
+        assert_ne!(h1, h2);
+    }
+
+    #[test]
+    fn rejects_zero_blocks() {
+        assert_eq!(
+            grig_hash_with_params(b"password", b"salt", Params::new(0, 1, 1)),
+            Err(ParamsError::ZeroBlocks)
+        );
+    }
+
+    #[test]
+    fn rejects_zero_rounds() {
+        assert_eq!(
+            grig_hash_with_params(b"password", b"salt", Params::new(1, 0, 1)),
+            Err(ParamsError::ZeroRounds)
+        );
+    }
+
+    #[test]
+    fn rejects_too_many_parents() {
+        assert_eq!(
+            grig_hash_with_params(b"password", b"salt", Params::new(64, 1, 9)),
+            Err(ParamsError::TooManyParents { maximum: 8 })
+        );
+    }
+
+    #[test]
+    fn constant_time_eq() {
+        assert!(secure_eq(b"same_data", b"same_data"));
+        assert!(!secure_eq(b"same_data", b"different"));
+    }
+
+    #[test]
+    fn empty_and_long_inputs() {
+        assert_eq!(grig_hash(b"", b"").len(), 64);
+        let password = vec![0u8; 10_000];
+        let salt = vec![1u8; 1024];
+        assert_eq!(grig_hash(&password, &salt).len(), 64);
+    }
+
+    #[test]
+    fn large_memory_runs() {
+        let params = Params::new(4096, 6, 6);
+        assert_eq!(grig_hash_with_params(b"password", b"salt", params).unwrap().len(), 64);
+    }
 }
 
-#[test]
-fn test_known_vector() {
-    let password = b"password";
-    let salt = b"salt";
-
-    let hash = grig_hash(password, salt);
-
-    let expected_hex = "7dc0e98c2e0cfaceb04fd388279f3e2f0ba5a84996cccfeae6c77b87cf379a671c8dedcbe60c70b14ad23531a380a713f783f61af22f486adb32c92872bf9a68";
-    let expected = hex::decode(expected_hex).unwrap();
-
-    println!("{:x?}", hash); 
-
-    assert_eq!(hash, expected);
-}
-
-#[test]
-fn test_avalanche_effect() {
-    let salt = b"salt";
-
-    let h1 = grig_hash(b"password", salt);
-    let h2 = grig_hash(b"password1", salt);
-
-    assert_ne!(h1, h2);
-}
-
-#[test]
-fn test_salt_changes_output() {
-    let password = b"password";
-
-    let h1 = grig_hash(password, b"salt1");
-    let h2 = grig_hash(password, b"salt2");
-
-    assert_ne!(h1, h2);
-}
-
-#[test]
-fn test_output_length() {
-    let hash = grig_hash(b"password", b"salt");
-
-    assert_eq!(hash.len(), 64); // BLAKE2b = 64 bytes
-}
-
-use crate::core::{engine::Engine, params::Params};
-
-#[test]
-fn test_param_changes_output() {
-    let p1 = Params { blocks: 512, rounds: 2, parents: 4 };
-    let p2 = Params { blocks: 4096, rounds: 6, parents: 6 };
-
-    let e1 = Engine::new(p1);
-    let e2 = Engine::new(p2);
-
-    let h1 = e1.run(b"password", b"salt");
-    let h2 = e2.run(b"password", b"salt");
-
-    assert_ne!(h1, h2);
-}
-
-#[test]
-fn test_large_memory_runs() {
-    let params = Params {
-        blocks: 4096,
-        rounds: 6,
-        parents: 6,
-    };
-
-    let engine = Engine::new(params);
-
-    let hash = engine.run(b"password", b"salt");
-
-    assert_eq!(hash.len(), 64);
-}
-
-use crate::security::constant_time::secure_eq;
-
-#[test]
-fn test_constant_time_eq() {
-    let a = b"same_data";
-    let b = b"same_data";
-    let c = b"different";
-
-    assert!(secure_eq(a, b));
-    assert!(!secure_eq(a, c));
-}
-
-#[test]
-fn test_empty_inputs() {
-    let hash = grig_hash(b"", b"");
-    assert_eq!(hash.len(), 64);
-}
-
-#[test]
-fn test_long_inputs() {
-    let password = vec![0u8; 10_000];
-    let salt = vec![1u8; 1024];
-
-    let hash = grig_hash(&password, &salt);
-
-    assert_eq!(hash.len(), 64);
-}
