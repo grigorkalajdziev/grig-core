@@ -9,7 +9,11 @@ pub struct Params {
 
 impl Params {
     pub const fn new(blocks: usize, rounds: usize, parents: usize) -> Self {
-        Self { blocks, rounds, parents }
+        Self {
+            blocks,
+            rounds,
+            parents,
+        }
     }
 
     pub fn validate(&self) -> Result<(), ParamsError> {
@@ -23,14 +27,19 @@ impl Params {
             return Err(ParamsError::TooManyParents { maximum: 8 });
         }
 
-        let operations = self.blocks.checked_mul(self.rounds).ok_or(ParamsError::SizeOverflow)?;
+        let operations = self
+            .blocks
+            .checked_mul(self.rounds)
+            .ok_or(ParamsError::SizeOverflow)?;
         let memory_bytes = operations
             .checked_mul(64)
             .and_then(|bytes| bytes.checked_mul(self.parents.saturating_add(1)))
             .ok_or(ParamsError::SizeOverflow)?;
 
         if memory_bytes > 256 * 1024 * 1024 {
-            return Err(ParamsError::MemoryTooLarge { maximum: 256 * 1024 * 1024 });
+            return Err(ParamsError::MemoryTooLarge {
+                maximum: 256 * 1024 * 1024,
+            });
         }
 
         Ok(())
@@ -62,7 +71,10 @@ impl fmt::Display for ParamsError {
             }
             Self::SizeOverflow => formatter.write_str("parameter values overflow a usize"),
             Self::MemoryTooLarge { maximum } => {
-                write!(formatter, "requested memory exceeds the {maximum}-byte safety limit")
+                write!(
+                    formatter,
+                    "requested memory exceeds the {maximum}-byte safety limit"
+                )
             }
         }
     }

@@ -34,6 +34,13 @@
 
 Production consideration requires, at minimum, a frozen interoperable construction, credible independent analysis, reproducible attack evaluation, explicit compatibility and migration policy, safe parameter policy, dependency and release process, vulnerability reporting process, and operational guidance. Even then, suitability depends on deployment-specific review. Until these gates are independently satisfied, the custom construction remains research-only.
 
+## Repository gates completed
+
+- The public `Engine::new` entry point now requires parameter validation.
+- Compatibility rules are recorded in `docs/COMPATIBILITY-POLICY.md`.
+- Vulnerability reporting is documented in `SECURITY.md`.
+- Algorithm vectors and benchmarks remain explicitly research-only.
+
 ## Current known questions requiring analysis
 
 - Concatenated variable-length password and salt inputs are not length-framed.

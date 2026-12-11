@@ -5,13 +5,7 @@ pub struct GraphGenerator {
 }
 
 impl GraphGenerator {
-    pub fn select(
-        &self,
-        round: usize,
-        index: usize,
-        state: &[u8],
-        total: usize,
-    ) -> Vec<usize> {
+    pub fn select(&self, round: usize, index: usize, state: &[u8], total: usize) -> Vec<usize> {
         debug_assert!(total > 0);
 
         let mut seed = Vec::with_capacity(state.len() + 24);

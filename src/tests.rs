@@ -1,12 +1,16 @@
 #[cfg(test)]
 mod tests {
     use crate::api::hash::{grig_hash, grig_hash_with_params};
+    use crate::core::engine::Engine;
     use crate::core::params::{Params, ParamsError};
     use crate::security::constant_time::secure_eq;
 
     #[test]
     fn deterministic_output() {
-        assert_eq!(grig_hash(b"password", b"salt"), grig_hash(b"password", b"salt"));
+        assert_eq!(
+            grig_hash(b"password", b"salt"),
+            grig_hash(b"password", b"salt")
+        );
     }
 
     #[test]
@@ -22,7 +26,10 @@ mod tests {
     fn password_and_salt_change_output() {
         let salt = b"salt";
         assert_ne!(grig_hash(b"password", salt), grig_hash(b"password1", salt));
-        assert_ne!(grig_hash(b"password", b"salt1"), grig_hash(b"password", b"salt2"));
+        assert_ne!(
+            grig_hash(b"password", b"salt1"),
+            grig_hash(b"password", b"salt2")
+        );
     }
 
     #[test]
@@ -64,6 +71,24 @@ mod tests {
     }
 
     #[test]
+    fn engine_constructor_rejects_unvalidated_parameters() {
+        assert_eq!(
+            Engine::new(Params::new(0, 1, 1)).err(),
+            Some(ParamsError::ZeroBlocks)
+        );
+        assert_eq!(
+            Engine::new(Params::new(64, 1, 9)).err(),
+            Some(ParamsError::TooManyParents { maximum: 8 })
+        );
+    }
+
+    #[test]
+    fn rejects_checked_arithmetic_overflow() {
+        let params = Params::new(usize::MAX, usize::MAX, 8);
+        assert_eq!(params.validate(), Err(ParamsError::SizeOverflow));
+    }
+
+    #[test]
     fn constant_time_eq() {
         assert!(secure_eq(b"same_data", b"same_data"));
         assert!(!secure_eq(b"same_data", b"different"));
@@ -80,7 +105,11 @@ mod tests {
     #[test]
     fn large_memory_runs() {
         let params = Params::new(4096, 6, 6);
-        assert_eq!(grig_hash_with_params(b"password", b"salt", params).unwrap().len(), 64);
+        assert_eq!(
+            grig_hash_with_params(b"password", b"salt", params)
+                .unwrap()
+                .len(),
+            64
+        );
     }
 }
-
