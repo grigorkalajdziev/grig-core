@@ -10,13 +10,13 @@ pub struct Engine {
 }
 
 impl Engine {
-    pub fn new(params: Params) -> Self {
-        Self { params }
+    pub fn new(params: Params) -> Result<Self, ParamsError> {
+        params.validate()?;
+        Ok(Self { params })
     }
 
     pub fn try_new(params: Params) -> Result<Self, ParamsError> {
-        params.validate()?;
-        Ok(Self { params })
+        Self::new(params)
     }
 
     pub fn run(&self, password: &[u8], salt: &[u8]) -> Vec<u8> {
@@ -31,8 +31,7 @@ impl Engine {
             for i in 0..self.params.blocks {
                 let parent_idx = graph.select(round, i, state.as_bytes(), self.params.blocks);
 
-                let inputs: Vec<&[u8]> =
-                    parent_idx.iter().map(|&p| memory.get(p)).collect();
+                let inputs: Vec<&[u8]> = parent_idx.iter().map(|&p| memory.get(p)).collect();
 
                 let block = mixer::mix(&inputs, state.as_bytes(), i);
 

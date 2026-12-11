@@ -5,6 +5,6 @@ pub mod graph;
 pub mod memory;
 pub mod security;
 
-
 #[cfg(test)]
-mod tests;
+#[path = "tests.rs"]
+mod test_suite;

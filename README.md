@@ -57,6 +57,13 @@ Criterion benchmarks measure runtime on a specific machine and configuration; th
 - Argon2id wrapper: convenience API around a third-party, reviewed algorithm implementation; deploy only after application-level review and parameter tuning.
 - Custom Grig construction: experimental research only; not production-ready or security-audited.
 
+For the review process and compatibility rules, see:
+
+- [`docs/GRIG-CURRENT-SPEC.md`](docs/GRIG-CURRENT-SPEC.md)
+- [`docs/SECURITY-RESEARCH-PLAN.md`](docs/SECURITY-RESEARCH-PLAN.md)
+- [`docs/COMPATIBILITY-POLICY.md`](docs/COMPATIBILITY-POLICY.md)
+- [`SECURITY.md`](SECURITY.md)
+
 ## License
 
 MIT
