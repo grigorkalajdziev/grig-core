@@ -12,7 +12,7 @@ This draft describes the `Engine::run` path, `GraphGenerator::select`, `State`, 
 
 ## Inputs and parameters
 
-Inputs are arbitrary byte slices `password` and `salt`. The implementation does not validate a salt length, normalize text, or encode the lengths of password and salt. Parameters are `blocks`, `rounds`, and `parents`. `Params::validate` rejects zero blocks, zero rounds, more than eight parents, checked-arithmetic overflow, and its configured upper bound. `Engine::new` itself does not validate; callers must use `Engine::try_new` or validate parameters before `run`.
+Inputs are arbitrary byte slices `password` and `salt`. The implementation does not validate a salt length, normalize text, or encode the lengths of password and salt. Parameters are `blocks`, `rounds`, and `parents`. `Params::validate` rejects zero blocks, zero rounds, more than eight parents, checked-arithmetic overflow, and values exceeding its configured bound. Both `Engine::new` and its `Engine::try_new` alias validate parameters before constructing an engine.
 
 The default parameters are 4096 blocks, 6 rounds, and 6 graph-selected parents. These are implementation defaults, not recommended or security-calibrated settings.
 
