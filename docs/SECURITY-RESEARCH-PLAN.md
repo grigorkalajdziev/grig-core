@@ -11,6 +11,7 @@
 ## Gate 1 — freeze a construction before analyzing it
 
 - Review and approve a complete, unambiguous algorithm specification, including integer widths, byte encodings, parameter constraints, initialization, graph selection, scheduling, finalization, and versioning.
+- For any redesigned construction, use the separate research charter in `docs/GRIG-V2-DESIGN-CHARTER.md`. Do not treat it as a specification or silently change the legacy construction.
 - Decide whether the research target is the current state-dependent-address algorithm or a new design with an oblivious/physical access schedule. These are distinct constructions and need separate specifications and analysis.
 - Assign an immutable construction version and publish vectors produced independently by at least two implementations.
 - Define the attacker model and explicit security goals. Specify what an observer sees (addresses, cache lines, timing, scheduling, power, or other signals).

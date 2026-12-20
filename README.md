@@ -62,6 +62,7 @@ For the review process and compatibility rules, see:
 - [`docs/GRIG-CURRENT-SPEC.md`](docs/GRIG-CURRENT-SPEC.md)
 - [`docs/SECURITY-RESEARCH-PLAN.md`](docs/SECURITY-RESEARCH-PLAN.md)
 - [`docs/QUANTUM-ATTACK-MODEL.md`](docs/QUANTUM-ATTACK-MODEL.md)
+- [`docs/GRIG-V2-DESIGN-CHARTER.md`](docs/GRIG-V2-DESIGN-CHARTER.md)
 - [`docs/COMPATIBILITY-POLICY.md`](docs/COMPATIBILITY-POLICY.md)
 - [`SECURITY.md`](SECURITY.md)
 
