@@ -91,10 +91,3 @@ greater attack cost.
   problems; parameter tuning cannot fix them.
 - No evidence shows that dynamic graph selection raises the cost of a
   quantum-assisted attack relative to Argon2id or any other baseline.
-
-## Decision rule
-
-Do not use “quantum-resistant,” “post-quantum,” or “stronger than Argon2id” as
-claims unless a frozen construction has a transparent, reproducible resource
-analysis and independent expert review. Until then, quantum resistance is an
-open research question and Grig remains experimental.
