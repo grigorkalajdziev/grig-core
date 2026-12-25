@@ -55,9 +55,11 @@ The v2 specification must explicitly resolve, rather than leave implicit:
    known-answer vectors, and migration policy. A construction change creates a
    new version.
 
-Choosing a data-independent schedule versus a dynamic state-dependent graph is
-an open design decision. Those choices create different constructions and
-must be specified and analyzed separately; this charter does not select one.
+The first architecture candidate is a dynamic state-dependent graph, recorded
+in [`GRIG-V2-DYNAMIC-GRAPH-DRAFT.md`](GRIG-V2-DYNAMIC-GRAPH-DRAFT.md). This is
+the selected research direction, not a validated design. Data-independent
+access or an oblivious physical-access layer remain alternatives for a separate
+candidate and would require separate specifications and analysis.
 
 ## Evidence required before implementation claims
 
@@ -84,8 +86,9 @@ memory-hardness, side-channel resistance, or security against future attackers.
 
 ## Current status
 
-No v2 construction has been selected. There is no v2 algorithm, specification,
-implementation, attack result, or independent review. The quantum model in
+One v2 architecture direction has been selected for exploration, but no v2
+algorithm or byte-level specification exists. There is no implementation,
+attack result, or independent review. The quantum model in
 [`QUANTUM-ATTACK-MODEL.md`](QUANTUM-ATTACK-MODEL.md) describes the evaluation
 questions, not evidence that Grig resists quantum attacks. Keep all Grig code
 research-only.
