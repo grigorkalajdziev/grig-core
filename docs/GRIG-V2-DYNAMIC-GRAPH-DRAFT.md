@@ -16,13 +16,35 @@ separate v2 research candidate and must not be used to change legacy outputs.
 
 The first v2 candidate explores a **state-dependent graph**: the evolving
 computation state influences which blocks in the previous memory layer are
-read. The user selected preserving this central Grig idea for exploration.
+read. This direction preserves the central graph-evolution idea from the
+legacy research prototype.
 
-This choice does not hide memory addresses. If an observer can see the actual
-addresses, the access trace is data-dependent. Dynamic graph selection is not
-an oblivious-memory mechanism or a side-channel defense. Any later design that
-hides physical accesses (for example, by scanning or using an oblivious-memory
-scheme) would be a distinct construction with separate costs and analysis.
+The research decision is to **accept data-dependent memory addresses as
+observable** rather than add an access-hiding mechanism to this candidate.
+This is a threat-model choice, not a finding that the leakage is harmless or
+acceptable for production. Dynamic graph selection is not an oblivious-memory
+mechanism or a side-channel defense. Any later design that hides physical
+accesses (for example, by scanning or using an oblivious-memory scheme) would
+be a distinct construction with separate costs and analysis.
+
+### Address observer model
+
+The conservative observer considered for analysis can record the ordered
+effective address (or memory-block identifier in a simulator) of every parent
+read and block write during a victim invocation. This is stronger than an
+observer limited to cache-line or page granularity, but it is not a claim that
+an attacker can directly observe DRAM chip-level physical addresses. The record
+includes round, output-block index, parent slot, and logical memory-block
+index. The model does not assume the observer can read the password or
+internal hash state.
+
+Timing, cache contention, speculative execution, power, electromagnetic
+emanations, and fault injection are separate channels. They are not covered by
+the address trace alone and must not be described as covered by this model.
+The modeled leakage can reveal a password-dependent trace. That an attacker
+obtains such a trace is an explicit assumption for this research evaluation,
+not a claim that every deployment exposes it. Whether the trace helps recover
+or rank password candidates is an open empirical and analytic question.
 
 ## Candidate dependency schedule
 
@@ -94,10 +116,42 @@ The answers require analysis and attack implementations; they cannot be
 inferred from the schedule's appearance or from a benchmark of the Rust
 implementation.
 
+## Address-trace evaluation protocol
+
+Once a byte-exact candidate exists, evaluate leakage in stages:
+
+1. **Logical trace:** instrument a reference implementation to emit ordered
+   tuples `(round, output_index, operation, parent_slot, logical_block)`.
+   Keep this trace separate from digest outputs and never use real credentials.
+2. **Reproducibility:** run the same synthetic password, salt, and parameters
+   repeatedly; confirm the trace is reproducible for the specified version.
+   Cross-check traces from independent implementations.
+3. **Controlled variation:** vary one input at a time across synthetic
+   candidate sets, including controlled shared prefixes and candidate
+   distributions. Report the exact sampling procedure and avoid inferring
+   human-password entropy from synthetic data.
+4. **Observer reductions:** derive cache-line and page traces from documented
+   block layout and observer granularity. Report effective virtual addresses
+   only when collected from the implementation; do not label them physical
+   DRAM addresses. Do not call a logical block trace a hardware trace.
+5. **Attack utility:** test whether the trace improves candidate ranking or
+   recovery over a baseline with the same verifier access but no trace.
+   Separate training and test candidate sets, publish the metric and
+   confidence interval, and include negative results.
+6. **Independent replication:** publish the trace tooling, versioned test data,
+   machine/compiler configuration, and have an independent team reproduce the
+   results.
+
+Trace difference or correlation is evidence of leakage, not evidence of
+password recovery. Conversely, an unsuccessful ranking experiment does not
+prove the trace safe or uninformative under other models.
+
 ## Decisions still required before a byte-level v2 specification
 
-1. Freeze the attacker model and explicitly state whether data-dependent
-   physical addresses are accepted leakage or must be hidden.
+1. Specify how the observer obtains address traces and which granularity is
+   evaluated on each target platform; full effective-address observation is
+   the conservative research model, with cache-line and page reductions
+   reported separately.
 2. Select and justify the hash/PRF construction, output size, domain encoding,
    and keying strategy.
 3. Define exact parent selection, including uniformity, duplicates, bounded
