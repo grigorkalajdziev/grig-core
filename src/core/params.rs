@@ -1,5 +1,9 @@
 use std::fmt;
 
+pub const MAX_MEMORY_BYTES: usize = 256 * 1024 * 1024;
+pub const MAX_WORK_BYTES: usize = 256 * 1024 * 1024;
+const BLOCK_BYTES: usize = 64;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Params {
     pub blocks: usize,
@@ -27,18 +31,26 @@ impl Params {
             return Err(ParamsError::TooManyParents { maximum: 8 });
         }
 
-        let operations = self
+        let memory_bytes = self
             .blocks
-            .checked_mul(self.rounds)
-            .ok_or(ParamsError::SizeOverflow)?;
-        let memory_bytes = operations
-            .checked_mul(64)
-            .and_then(|bytes| bytes.checked_mul(self.parents.saturating_add(1)))
+            .checked_mul(BLOCK_BYTES)
             .ok_or(ParamsError::SizeOverflow)?;
 
-        if memory_bytes > 256 * 1024 * 1024 {
+        if memory_bytes > MAX_MEMORY_BYTES {
             return Err(ParamsError::MemoryTooLarge {
-                maximum: 256 * 1024 * 1024,
+                maximum: MAX_MEMORY_BYTES,
+            });
+        }
+
+        let work_bytes = self
+            .blocks
+            .checked_mul(self.rounds)
+            .and_then(|operations| operations.checked_mul(self.parents.saturating_add(1)))
+            .and_then(|inputs| inputs.checked_mul(BLOCK_BYTES))
+            .ok_or(ParamsError::SizeOverflow)?;
+        if work_bytes > MAX_WORK_BYTES {
+            return Err(ParamsError::WorkTooLarge {
+                maximum: MAX_WORK_BYTES,
             });
         }
 
@@ -59,6 +71,7 @@ pub enum ParamsError {
     TooManyParents { maximum: usize },
     SizeOverflow,
     MemoryTooLarge { maximum: usize },
+    WorkTooLarge { maximum: usize },
 }
 
 impl fmt::Display for ParamsError {
@@ -73,8 +86,11 @@ impl fmt::Display for ParamsError {
             Self::MemoryTooLarge { maximum } => {
                 write!(
                     formatter,
-                    "requested memory exceeds the {maximum}-byte safety limit"
+                    "requested memory exceeds the {maximum}-byte limit"
                 )
+            }
+            Self::WorkTooLarge { maximum } => {
+                write!(formatter, "requested work exceeds the {maximum}-byte limit")
             }
         }
     }

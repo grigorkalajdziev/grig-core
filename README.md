@@ -50,6 +50,11 @@ Tests exercise hashing, fresh salts, successful verification, wrong-password rej
 
 The Grig engine, graph generator, and mixer are retained for experimentation only. Their parameters and outputs are not a stable password-hash format. Do not store or rely on `grig_hash` outputs for real credentials.
 
+The experimental `grig_hash` functions return `Result` so invalid parameters
+and reported allocation failures can be handled explicitly. Parameter
+validation caps the memory matrix and estimated mixing input at 256 MiB each;
+these are resource-safety limits, not security recommendations.
+
 Criterion benchmarks measure runtime on a specific machine and configuration; they do not measure security. Re-run them on the target hardware and report the exact source revision, Rust version, OS, CPU, and parameters. The current benchmark calls `grig_hash` with its default parameters and should be labeled accordingly.
 
 ## Status
