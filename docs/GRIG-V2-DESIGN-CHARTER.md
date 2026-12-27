@@ -57,7 +57,9 @@ The v2 specification must explicitly resolve, rather than leave implicit:
 
 The first architecture candidate is a dynamic state-dependent graph, recorded
 in [`GRIG-V2-DYNAMIC-GRAPH-DRAFT.md`](GRIG-V2-DYNAMIC-GRAPH-DRAFT.md). This is
-the selected research direction, not a validated design. Its research threat
+the selected research direction, not a validated design. The byte-exact
+candidate attempt is recorded in
+[`GRIG-V2-SPEC-CANDIDATE.md`](GRIG-V2-SPEC-CANDIDATE.md). Its research threat
 model assumes an observer can obtain an effective-address trace; this does not
 claim such observation is harmless or universally available. Data-independent
 access or an oblivious access layer remain alternatives for a separate
