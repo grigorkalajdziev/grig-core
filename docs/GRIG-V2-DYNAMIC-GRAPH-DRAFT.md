@@ -48,6 +48,11 @@ or rank password candidates is an open empirical and analytic question.
 
 ## Candidate dependency schedule
 
+The first byte-exact candidate specification is
+[`GRIG-V2-SPEC-CANDIDATE.md`](GRIG-V2-SPEC-CANDIDATE.md). That document
+defines inputs, domains, parameter bounds, the graph, and finalization. It is
+still a research candidate and is not implemented or independently reviewed.
+
 Use two logical layers of `B` blocks, each block 64 bytes. Let `M[-1]` be the
 initial layer and `M[r]` the layer being written during round `r`.
 
