@@ -253,3 +253,5 @@ This specification:
 
 Independent implementers must use a separate reference, not translate the
 Rust source mechanically, and publish the exact source revision and results.
+Candidate vectors are tracked in `GRIG-V2-KNOWN-VECTORS.md`. They are
+compatibility data for the candidate and not cryptographic validation.

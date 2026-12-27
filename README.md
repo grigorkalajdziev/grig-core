@@ -70,6 +70,7 @@ For the review process and compatibility rules, see:
 - [`docs/GRIG-V2-DESIGN-CHARTER.md`](docs/GRIG-V2-DESIGN-CHARTER.md)
 - [`docs/GRIG-V2-DYNAMIC-GRAPH-DRAFT.md`](docs/GRIG-V2-DYNAMIC-GRAPH-DRAFT.md)
 - [`docs/GRIG-V2-SPEC-CANDIDATE.md`](docs/GRIG-V2-SPEC-CANDIDATE.md)
+- [`docs/GRIG-V2-KNOWN-VECTORS.md`](docs/GRIG-V2-KNOWN-VECTORS.md)
 - [`docs/COMPATIBILITY-POLICY.md`](docs/COMPATIBILITY-POLICY.md)
 - [`SECURITY.md`](SECURITY.md)
 
