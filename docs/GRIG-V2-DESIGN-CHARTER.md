@@ -73,6 +73,8 @@ include:
 - A complete, byte-exact specification and a small independent reference
   implementation.
 - Matching vectors from at least two independently written implementations.
+- Record candidate vectors in `docs/GRIG-V2-KNOWN-VECTORS.md` and retain the
+  source commands and implementations used to reproduce them.
 - Cross-platform tests for encoding, parameters, and reproducibility.
 - Classical cost analysis covering parallel guessing, reduced-memory
   recomputation, time-memory trade-offs, GPU mapping, and memory bandwidth.

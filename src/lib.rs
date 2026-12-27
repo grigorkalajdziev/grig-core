@@ -4,6 +4,7 @@ pub mod crypto;
 pub mod graph;
 pub mod memory;
 pub mod security;
+pub mod v2;
 
 #[cfg(test)]
 #[path = "tests.rs"]

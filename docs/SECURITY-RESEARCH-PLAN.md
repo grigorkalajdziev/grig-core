@@ -24,6 +24,7 @@
 - Implement benchmarked, reproducible attack baselines: parallel guessing, reduced-memory recomputation, time-memory trade-offs, GPU/ASIC-oriented mapping, and graph/state prediction where applicable. Publish code, hardware, compiler, parameters, and methodology.
 - Define and evaluate a quantum-assisted guessing model, including reversible KDF-oracle costs, logical qubits, circuit depth, error correction, and explicit qRAM assumptions. See `docs/QUANTUM-ATTACK-MODEL.md`; Grover query counts alone are insufficient evidence.
 - Compare against appropriate established constructions under matched resource budgets. Runtime alone is not a security metric.
+- Record the classical attacker methodology in `docs/CLASSICAL-ATTACK-ANALYSIS.md`; include memory, bandwidth, parallelism, reduced-memory attempts, and GPU/accelerator scope.
 
 ## Gate 3 — independent cryptographic review
 
