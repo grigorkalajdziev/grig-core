@@ -63,6 +63,9 @@ entropy. They do not prevent per-target guessing.
    the circuit needed to compute, compare, and uncompute one guess. Include
    the memory matrix and graph selection; do not count classical memory
    accesses as free coherent operations.
+   Use `docs/GRIG-V2-QUANTUM-RESOURCE-ANALYSIS.md` and
+   `tools/quantum_resource_worksheet.py` for the v2 worksheet; neither
+   produces a quantum-security result.
 4. **Report quantum resource estimates.** Give logical qubits, gate counts by
    type, circuit depth, memory/qRAM assumptions, error-correction assumptions,
    and resulting wall-clock/resource estimates. Separate lower bounds,
